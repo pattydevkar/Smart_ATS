@@ -1,0 +1,4 @@
+# This project is a Next.js / Node.js web application.
+# All dependencies are managed in package.json and installed via 'npm install'.
+# No Python dependencies are required to run this POC.
+ 

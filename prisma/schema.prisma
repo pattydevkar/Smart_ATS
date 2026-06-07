@@ -1,0 +1,48 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Job {
+  id           String      @id @default(uuid())
+  title        String
+  department   String
+  location     String
+  type         String      // Full-time, Part-time, Remote, Contract, etc.
+  description  String
+  requirements String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  applicants   Applicant[]
+}
+
+model Applicant {
+  id              String           @id @default(uuid())
+  name            String
+  email           String
+  phone           String
+  resumeText      String           // Extracted raw text from resume
+  resumeUrl       String           // Local storage or upload reference
+  jobId           String
+  job             Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status          String           // "Pending", "Shortlisted", "Rejected", "Contacted"
+  createdAt       DateTime         @default(now())
+  screeningResult ScreeningResult?
+}
+
+model ScreeningResult {
+  id             String    @id @default(uuid())
+  applicantId    String    @unique
+  applicant      Applicant @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  fitScore       Int       // 0 to 100
+  verdict        String    // "Strong Fit", "Good Fit", "Potential Fit", "Not a Fit"
+  summary        String    // 2-3 sentence overview
+  strengths      String    // JSON stringified array of key matching skills/experiences
+  weaknesses     String    // JSON stringified array of gaps
+  questions      String    // JSON stringified array of suggested interview questions
+  createdAt      DateTime  @default(now())
+}
